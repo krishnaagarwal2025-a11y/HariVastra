@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "hari-vastra",
+    name: "store",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-29",
     compatibilityFlags: ["nodejs_compat"],
