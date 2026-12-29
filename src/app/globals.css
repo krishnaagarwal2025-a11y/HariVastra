@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --background: #faf9f7;
+  --surface: #f2efea;
+  --card: #ffffff;
+  --foreground: #1f1f1d;
+  --muted: #66635c;
+  --border: #e5e0d8;
+  --accent: #1b5e5a;
+  --accent-hover: #144946;
+  --gold: #9a7b3e;
+  --charcoal: #1e1e1c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-gold: var(--gold);
+  --color-charcoal: var(--charcoal);
+  --font-sans: var(--font-inter), "Inter", Arial, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Smooth subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d5cfc5;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b5ae9f;
+}

@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Collection {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String
+  featured    Boolean   @default(false)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model Product {
+  id           String           @id @default(cuid())
+  title        String
+  slug         String           @unique
+  description  String
+  material     String?
+  careNote     String?
+  images       String // JSON array of image paths
+  collectionId String
+  collection   Collection       @relation(fields: [collectionId], references: [id])
+  isFeatured   Boolean          @default(false)
+  isNewArrival Boolean          @default(false)
+  isBestSeller Boolean          @default(false)
+  badge        String?
+  dispatchNote String           @default("Dispatch in 24-48 hrs")
+  weightGrams  Int              @default(250)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  variants     ProductVariant[]
+  reviews      Review[]
+  orderItems   OrderItem[]
+}
+
+model ProductVariant {
+  id             String      @id @default(cuid())
+  productId      String
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label          String
+  sku            String      @unique
+  price          Int // INR whole rupees
+  compareAtPrice Int?
+  stock          Int         @default(0)
+  sortOrder      Int         @default(0)
+  orderItems     OrderItem[]
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique
+  customerName      String
+  email             String
+  phone             String
+  addressLine1      String
+  addressLine2      String?
+  city              String
+  state             String
+  pincode           String
+  subtotal          Int
+  shippingFee       Int
+  codFee            Int
+  discountAmount    Int         @default(0)
+  couponCode        String?
+  total             Int
+  paymentMethod     String // RAZORPAY | COD
+  paymentStatus     String      @default("PENDING") // PENDING | PAID | COD_PENDING | FAILED | REFUNDED
+  orderStatus       String      @default("PLACED") // PLACED | CONFIRMED | PACKED | SHIPPED | OUT_FOR_DELIVERY | DELIVERED | CANCELLED | RTO
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  notes             String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  items             OrderItem[]
+  shipment          Shipment?
+}
+
+model OrderItem {
+  id           String          @id @default(cuid())
+  orderId      String
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product         @relation(fields: [productId], references: [id])
+  variantId    String?
+  variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  title        String
+  variantLabel String
+  imageUrl     String
+  unitPrice    Int
+  quantity     Int
+  lineTotal    Int
+}
+
+model Shipment {
+  id                String          @id @default(cuid())
+  orderId           String          @unique
+  order             Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider          String          @default("MOCK") // SHIPROCKET | MOCK
+  courierName       String
+  awbCode           String
+  shiprocketOrderId String?
+  trackingUrl       String?
+  labelUrl          String?
+  estimatedDelivery String?
+  currentStatus     String          @default("MANIFESTED")
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  events            ShipmentEvent[]
+}
+
+model ShipmentEvent {
+  id          String   @id @default(cuid())
+  shipmentId  String
+  shipment    Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  status      String
+  description String
+  location    String
+  eventTime   DateTime @default(now())
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  authorName String
+  rating     Int
+  comment    String
+  verified   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model Coupon {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  discountType String // PERCENT | FLAT
+  value        Int
+  minOrder     Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+model ReturnRequest {
+  id          String   @id @default(cuid())
+  orderNumber String
+  phone       String
+  reason      String
+  details     String
+  status      String   @default("REQUESTED") // REQUESTED | APPROVED | REJECTED | COMPLETED
+  createdAt   DateTime @default(now())
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
