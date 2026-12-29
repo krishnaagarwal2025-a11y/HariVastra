@@ -11,7 +11,7 @@ export function BrandLogo({ inverted = false }: { inverted?: boolean }) {
       >
         <div className="relative w-12 h-12 shrink-0 rounded-full bg-white/95 p-1 shadow-sm transition-transform duration-300 group-hover:scale-105">
           <Image
-            src="/images/logo-emblem.png"
+            src="/images/logo-emblem.svg"
             alt="Hari Vastra Emblem"
             fill
             sizes="48px"
@@ -37,7 +37,7 @@ export function BrandLogo({ inverted = false }: { inverted?: boolean }) {
       aria-label="Hari Vastra Home"
     >
       <Image
-        src="/images/logo-full.png"
+        src="/images/logo-full.svg"
         alt="Hari Vastra"
         width={190}
         height={60}
