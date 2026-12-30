@@ -126,7 +126,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="inline-flex items-center gap-2 p-2 text-[#1F1F1D] hover:bg-[#F2EFEA] rounded-full transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-2 text-[#1F1F1D] bg-white/40 hover:bg-white/65 backdrop-blur-sm border border-[#E5E0D8]/70 rounded-full transition-colors"
                 aria-label="Search products"
               >
                 <Search className="w-5 h-5" />
@@ -247,7 +247,7 @@ export function Header() {
             className="absolute inset-0 bg-black/40"
             onClick={() => setSearchOpen(false)}
           />
-          <div className="relative bg-[#FAF9F7] border-b border-[#E5E0D8] shadow-xl w-full">
+          <div className="relative bg-[#FAF9F7]/85 backdrop-blur-md border-b border-[#E5E0D8] shadow-xl w-full">
             <div className="max-w-3xl mx-auto px-4 py-5">
               <div className="flex items-center gap-3 border border-[#D8D1C6] bg-white rounded-full px-4 py-2.5">
                 <Search className="w-5 h-5 text-[#66635C]" />
