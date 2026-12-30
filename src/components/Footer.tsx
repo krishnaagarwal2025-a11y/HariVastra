@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { STORE_CONFIG } from "@/lib/config";
 import { BrandLogo } from "./BrandLogo";
 
@@ -191,20 +191,6 @@ export function Footer() {
           </div>
         </div>
       </footer>
-
-      {/* Floating WhatsApp Support Button */}
-      <a
-        href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-          "Hare Krishna! I have a question regarding an order on Hari Vastra."
-        )}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white px-4 py-3 shadow-lg hover:bg-[#1FB859] transition-transform hover:scale-105 text-xs font-semibold"
-        aria-label="Chat on WhatsApp"
-      >
-        <MessageCircle className="w-5 h-5" />
-        <span className="hidden sm:inline">WhatsApp Us</span>
-      </a>
     </>
   );
 }
