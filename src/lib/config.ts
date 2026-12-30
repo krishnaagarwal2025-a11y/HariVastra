@@ -13,11 +13,16 @@ export const STORE_CONFIG = {
   returnWindowHours: 48,
 };
 
-export const ANNOUNCEMENTS = [
-  "Welcome to Hari Vastra — Sacred Attire Crafted with Devotion",
-  "Cash on Delivery (COD) Available Across India",
-  "Free Delivery on Prepaid Orders Above ₹500",
+export const KRISHNA_MANTRAS = [
+  "हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे • हरे राम हरे राम राम राम हरे हरे",
+  "ॐ नमो भगवते वासुदेवाय",
+  "कृष्णाय वासुदेवाय हरये परमात्मने • प्रणतः क्लेशनाशाय गोविन्दाय नमो नमः",
+  "श्री कृष्ण शरणं मम",
+  "राधे राधे • जय श्री कृष्ण",
+  "त्वमेव माता च पिता त्वमेव • त्वमेव बन्धुश्च सखा त्वमेव",
 ];
+
+export const ANNOUNCEMENTS = KRISHNA_MANTRAS;
 
 export const INDIAN_STATES = [
   "Andhra Pradesh",

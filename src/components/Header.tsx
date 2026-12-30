@@ -4,14 +4,12 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ChevronLeft,
-  ChevronRight,
   Menu,
   Search,
   ShoppingCart,
   X,
 } from "lucide-react";
-import { ANNOUNCEMENTS, formatINR } from "@/lib/config";
+import { KRISHNA_MANTRAS, formatINR } from "@/lib/config";
 import { BrandLogo } from "./BrandLogo";
 import { useCart } from "./CartContext";
 import { AccountDrawer } from "./AccountDrawer";
@@ -27,7 +25,6 @@ interface SearchHit {
 
 export function Header() {
   const { itemCount, openCart, refreshFromServer } = useCart();
-  const [announceIdx, setAnnounceIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -50,10 +47,6 @@ export function Header() {
 
   useEffect(() => {
     loadUser();
-    const timer = setInterval(() => {
-      setAnnounceIdx((prev) => (prev + 1) % ANNOUNCEMENTS.length);
-    }, 4500);
-    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -97,34 +90,22 @@ export function Header() {
 
   return (
     <>
-      {/* Rotating Announcement Bar */}
-      <div className="bg-[#1E1E1C] text-[#FAF9F7] text-xs tracking-wide py-2 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              setAnnounceIdx(
-                (prev) => (prev - 1 + ANNOUNCEMENTS.length) % ANNOUNCEMENTS.length
-              )
-            }
-            className="p-1 text-neutral-400 hover:text-white transition-colors"
-            aria-label="Previous announcement"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          <p className="text-center font-medium truncate">
-            {ANNOUNCEMENTS[announceIdx]}
-          </p>
-          <button
-            type="button"
-            onClick={() =>
-              setAnnounceIdx((prev) => (prev + 1) % ANNOUNCEMENTS.length)
-            }
-            className="p-1 text-neutral-400 hover:text-white transition-colors"
-            aria-label="Next announcement"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+      {/* Right-to-Left Scrolling Krishna Mantras & Shlokas Marquee */}
+      <div className="bg-[#1E1E1C] text-[#E6CFA0] text-xs sm:text-[13px] tracking-wide py-2.5 overflow-hidden border-b border-[#D7BE82]/20 select-none">
+        <div className="animate-hv-marquee">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center shrink-0" aria-hidden={dup === 1}>
+              {KRISHNA_MANTRAS.map((mantra, idx) => (
+                <span
+                  key={`${dup}-${idx}`}
+                  className="inline-flex items-center gap-6 px-6 font-medium whitespace-nowrap"
+                >
+                  <span>{mantra}</span>
+                  <span className="text-[#9A7B3E]">✦</span>
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 

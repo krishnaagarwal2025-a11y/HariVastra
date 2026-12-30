@@ -44,6 +44,26 @@ h3,
   font-family: var(--font-serif);
 }
 
+/* Smooth scrolling mantra ticker */
+@keyframes hv-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-hv-marquee {
+  display: flex;
+  width: max-content;
+  animation: hv-marquee 42s linear infinite;
+}
+
+.animate-hv-marquee:hover {
+  animation-play-state: paused;
+}
+
 /* Smooth subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
