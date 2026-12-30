@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { calculateTotals, parseImages } from "@/lib/config";
 import { createPaymentOrder } from "@/lib/payments";
 import { getCurrentUser } from "@/lib/auth";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 
 const orderSchema = z.object({
   customerName: z.string().min(2, "Full name is required"),
@@ -166,6 +167,16 @@ export async function POST(req: NextRequest) {
 
       return order;
     });
+
+    if (data.paymentMethod === "COD") {
+      await sendOrderConfirmationEmail({
+        to: createdOrder.email,
+        customerName: createdOrder.customerName,
+        orderNumber: createdOrder.orderNumber,
+        total: createdOrder.total,
+        paymentMethod: "COD",
+      });
+    }
 
     return NextResponse.json({
       orderId: createdOrder.id,

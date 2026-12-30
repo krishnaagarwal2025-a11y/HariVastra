@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-
-function isAuthorized(req: NextRequest): boolean {
-  const passkey = process.env.ADMIN_PASSKEY || "harivastra2026";
-  return (req.headers.get("x-admin-passkey") ?? "") === passkey;
-}
+import { isAdminAuthorized } from "@/lib/admin-auth";
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdminAuthorized(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -48,7 +44,7 @@ const createSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdminAuthorized(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

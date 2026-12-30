@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { verifyRazorpaySignature } from "@/lib/payments";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 
 const schema = z.object({
   orderNumber: z.string().min(1),
@@ -62,6 +63,14 @@ export async function POST(req: NextRequest) {
             });
           }
         }
+      });
+
+      await sendOrderConfirmationEmail({
+        to: order.email,
+        customerName: order.customerName,
+        orderNumber: order.orderNumber,
+        total: order.total,
+        paymentMethod: "RAZORPAY",
       });
     }
 

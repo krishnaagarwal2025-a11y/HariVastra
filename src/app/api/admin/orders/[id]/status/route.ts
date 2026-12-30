@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-
-function isAuthorized(req: NextRequest): boolean {
-  const passkey = process.env.ADMIN_PASSKEY || "harivastra2026";
-  const provided = req.headers.get("x-admin-passkey") ?? "";
-  return provided === passkey;
-}
+import { sendOrderDeliveredEmail } from "@/lib/email";
+import { isAdminAuthorized } from "@/lib/admin-auth";
 
 const schema = z.object({
   orderStatus: z.enum([
@@ -25,7 +21,7 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdminAuthorized(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -77,6 +73,14 @@ export async function PATCH(
           },
         },
       },
+    });
+  }
+
+  if (parsed.data.orderStatus === "DELIVERED") {
+    await sendOrderDeliveredEmail({
+      to: order.email,
+      customerName: order.customerName,
+      orderNumber: order.orderNumber,
     });
   }
 

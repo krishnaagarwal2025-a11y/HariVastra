@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isLiveRazorpayConfigured, isLiveShiprocketConfigured } from "@/lib/config";
-
-function isAuthorized(req: NextRequest): boolean {
-  const passkey = process.env.ADMIN_PASSKEY || "harivastra2026";
-  const provided = req.headers.get("x-admin-passkey") ?? "";
-  return provided === passkey;
-}
+import { isResendConfigured } from "@/lib/email";
+import { isAdminAuthorized } from "@/lib/admin-auth";
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdminAuthorized(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -34,6 +30,7 @@ export async function GET(req: NextRequest) {
     integrations: {
       razorpayLive: isLiveRazorpayConfigured(),
       shiprocketLive: isLiveShiprocketConfigured(),
+      resendLive: isResendConfigured(),
     },
     stats: {
       totalOrders: orders.length,

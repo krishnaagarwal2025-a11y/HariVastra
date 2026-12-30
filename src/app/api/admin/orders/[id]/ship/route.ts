@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createCourierShipment } from "@/lib/shipping";
-
-function isAuthorized(req: NextRequest): boolean {
-  const passkey = process.env.ADMIN_PASSKEY || "harivastra2026";
-  const provided = req.headers.get("x-admin-passkey") ?? "";
-  return provided === passkey;
-}
+import { sendOrderDispatchedEmail } from "@/lib/email";
+import { isAdminAuthorized } from "@/lib/admin-auth";
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!isAuthorized(req)) {
+  if (!(await isAdminAuthorized(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -70,6 +66,15 @@ export async function POST(
     await prisma.order.update({
       where: { id: order.id },
       data: { orderStatus: "PACKED" },
+    });
+
+    await sendOrderDispatchedEmail({
+      to: order.email,
+      customerName: order.customerName,
+      orderNumber: order.orderNumber,
+      courierName: shipmentRes.courierName,
+      awbCode: shipmentRes.awbCode,
+      estimatedDelivery: shipmentRes.estimatedDelivery,
     });
 
     return NextResponse.json({ shipment });

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -9,6 +9,7 @@ import {
   Plus,
   Save,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { formatINR } from "@/lib/config";
 
@@ -42,7 +43,8 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
 
   // Add product form
   const [showAdd, setShowAdd] = useState(false);
@@ -58,15 +60,11 @@ export default function AdminProductsPage() {
   // Local edits for variant stock/price
   const [edits, setEdits] = useState<Record<string, { price: string; stock: string }>>({});
 
-  const loadData = useCallback(async (key: string) => {
+  const loadData = useCallback(async () => {
     setLoading(true);
-    setError("");
     try {
-      const res = await fetch("/api/admin/products", {
-        headers: { "x-admin-passkey": key },
-      });
+      const res = await fetch("/api/admin/products");
       if (res.status === 401) {
-        setError("Incorrect admin passkey.");
         setAuthed(false);
         return;
       }
@@ -82,6 +80,47 @@ export default function AdminProductsPage() {
     }
   }, [collectionId]);
 
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    const res = await fetch("/api/admin/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passkey }),
+    });
+    if (!res.ok) {
+      setError("Incorrect admin passkey.");
+      return;
+    }
+    setPasskey("");
+    await loadData();
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setMsg("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setImageUrl(data.url);
+        setMsg("Image uploaded to Cloudflare R2!");
+      } else {
+        setMsg(data.error || "Upload failed. Paste an image URL instead.");
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSaveVariant = async (productId: string, variant: VariantItem) => {
     const draft = edits[variant.id];
     const price = Number(draft?.price ?? variant.price);
@@ -89,15 +128,12 @@ export default function AdminProductsPage() {
     setMsg("");
     const res = await fetch(`/api/admin/products/${productId}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-passkey": passkey,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ variantId: variant.id, price, stock }),
     });
     if (res.ok) {
       setMsg(`Saved ${variant.label} (₹${price}, stock: ${stock}).`);
-      await loadData(passkey);
+      await loadData();
     } else {
       setMsg("Failed to update variant.");
     }
@@ -108,10 +144,7 @@ export default function AdminProductsPage() {
     setMsg("");
     const res = await fetch("/api/admin/products", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-passkey": passkey,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title,
         description,
@@ -134,7 +167,7 @@ export default function AdminProductsPage() {
       setTitle("");
       setDescription("");
       setShowAdd(false);
-      await loadData(passkey);
+      await loadData();
     } else {
       setMsg(data.error || "Could not create product.");
     }
@@ -144,13 +177,20 @@ export default function AdminProductsPage() {
     if (!confirm(`Delete "${name}"?`)) return;
     const res = await fetch(`/api/admin/products/${id}`, {
       method: "DELETE",
-      headers: { "x-admin-passkey": passkey },
     });
     if (res.ok) {
       setMsg(`Deleted "${name}".`);
-      await loadData(passkey);
+      await loadData();
     }
   };
+
+  if (loading && products.length === 0) {
+    return (
+      <div className="max-w-md mx-auto px-6 py-24 text-center text-sm text-[#66635C]">
+        Loading catalog manager...
+      </div>
+    );
+  }
 
   if (!authed) {
     return (
@@ -162,13 +202,7 @@ export default function AdminProductsPage() {
           <h1 className="font-serif text-3xl font-medium text-[#1F1F1D]">
             Product & Stock Manager
           </h1>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              loadData(passkey);
-            }}
-            className="space-y-3"
-          >
+          <form onSubmit={handleLogin} className="space-y-3">
             <input
               type="password"
               required
@@ -179,10 +213,9 @@ export default function AdminProductsPage() {
             />
             <button
               type="submit"
-              disabled={loading}
               className="w-full py-3 rounded-full bg-[#1B5E5A] text-white text-sm font-semibold"
             >
-              {loading ? "Signing in..." : "Open Catalog Manager"}
+              Sign In
             </button>
           </form>
           {error && <p className="text-xs text-red-600">{error}</p>}
@@ -255,16 +288,26 @@ export default function AdminProductsPage() {
             placeholder="Description"
             className="sm:col-span-2 border border-[#D8D1C6] rounded-lg px-3 py-2 text-sm"
           />
-          <select
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            className="border border-[#D8D1C6] rounded-lg px-3 py-2 text-sm bg-white"
-          >
-            <option value="/images/hero-poshak.jpg">Emerald Laddoo Gopal Poshak Image</option>
-            <option value="/images/poshak-radharani.jpg">Blush Radharani Poshak Image</option>
-            <option value="/images/deity-jewellery.jpg">Deity Jewellery Image</option>
-            <option value="/images/wooden-jhoola.jpg">Wooden Jhoola Image</option>
-          </select>
+          <div className="sm:col-span-2 flex flex-col sm:flex-row gap-2">
+            <input
+              required
+              type="text"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="Image URL or /images/hero-poshak.jpg"
+              className="flex-1 border border-[#D8D1C6] rounded-lg px-3 py-2 text-sm"
+            />
+            <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-[#D8D1C6] bg-[#FAF9F7] hover:bg-[#F2EFEA] text-xs font-medium cursor-pointer shrink-0">
+              <Upload className="w-3.5 h-3.5 text-[#1B5E5A]" />
+              {uploading ? "Uploading..." : "Upload Photo (R2)"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </label>
+          </div>
           <input
             type="text"
             value={badge}

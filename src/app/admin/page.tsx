@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
   ExternalLink,
   Lock,
+  LogOut,
+  Mail,
   Package,
   RefreshCw,
   ShieldAlert,
@@ -39,6 +41,7 @@ interface AdminResponse {
   integrations: {
     razorpayLive: boolean;
     shiprocketLive: boolean;
+    resendLive: boolean;
   };
   stats: {
     totalOrders: number;
@@ -65,43 +68,63 @@ export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [data, setData] = useState<AdminResponse | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [actionMsg, setActionMsg] = useState("");
 
-  const loadDashboard = useCallback(async (key: string) => {
+  const loadDashboard = useCallback(async () => {
     setLoading(true);
-    setError("");
     try {
-      const res = await fetch("/api/admin/orders", {
-        headers: { "x-admin-passkey": key },
-      });
+      const res = await fetch("/api/admin/orders");
       if (res.status === 401) {
-        setError("Incorrect admin passkey. (Default local key: harivastra2026)");
         setAuthenticated(false);
+        setData(null);
         return;
       }
       const json = await res.json();
       setData(json);
       setAuthenticated(true);
-    } catch {
-      setError("Unable to load admin dashboard.");
     } finally {
       setLoading(false);
     }
   }, []);
 
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    const res = await fetch("/api/admin/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passkey }),
+    });
+    if (!res.ok) {
+      setError("Incorrect admin passkey.");
+      return;
+    }
+    setPasskey("");
+    await loadDashboard();
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setAuthenticated(false);
+    setData(null);
+  };
+
   const handleShip = async (orderId: string, orderNumber: string) => {
     setActionMsg("");
     const res = await fetch(`/api/admin/orders/${orderId}/ship`, {
       method: "POST",
-      headers: { "x-admin-passkey": passkey },
     });
     const json = await res.json();
     if (res.ok) {
       setActionMsg(
         `Shipment created for ${orderNumber} — AWB: ${json.shipment?.awbCode}`
       );
-      await loadDashboard(passkey);
+      await loadDashboard();
     } else {
       setActionMsg(json.error || "Failed to create shipment.");
     }
@@ -115,19 +138,37 @@ export default function AdminPage() {
     setActionMsg("");
     const res = await fetch(`/api/admin/orders/${orderId}/status`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-passkey": passkey,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderStatus }),
     });
     if (res.ok) {
       setActionMsg(`Updated ${orderNumber} to ${orderStatus.replace(/_/g, " ")}.`);
-      await loadDashboard(passkey);
+      await loadDashboard();
     } else {
       setActionMsg("Failed to update order status.");
     }
   };
+
+  const handleReturnStatus = async (id: string, status: string) => {
+    setActionMsg("");
+    const res = await fetch(`/api/admin/returns/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      setActionMsg(`Return request marked ${status}.`);
+      await loadDashboard();
+    }
+  };
+
+  if (loading && !data) {
+    return (
+      <div className="max-w-md mx-auto px-6 py-24 text-center text-sm text-[#66635C]">
+        Checking admin session...
+      </div>
+    );
+  }
 
   if (!authenticated || !data) {
     return (
@@ -140,15 +181,9 @@ export default function AdminPage() {
             Merchant Admin
           </h1>
           <p className="text-xs text-[#66635C]">
-            Manage orders, generate courier AWBs, and update live delivery tracking.
+            Sign in once with a secure HttpOnly session cookie to manage orders, products, and returns.
           </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              loadDashboard(passkey);
-            }}
-            className="space-y-3 pt-2"
-          >
+          <form onSubmit={handleLogin} className="space-y-3 pt-2">
             <input
               type="password"
               required
@@ -159,10 +194,9 @@ export default function AdminPage() {
             />
             <button
               type="submit"
-              disabled={loading}
               className="w-full py-3 rounded-full bg-[#1B5E5A] text-white text-sm font-semibold hover:bg-[#144946]"
             >
-              {loading ? "Signing in..." : "Open Dashboard"}
+              Sign In
             </button>
           </form>
           {error && <p className="text-xs text-red-600">{error}</p>}
@@ -196,7 +230,7 @@ export default function AdminPage() {
             ) : (
               <ShieldAlert className="w-3.5 h-3.5" />
             )}
-            Razorpay: {data.integrations.razorpayLive ? "Live" : "Sandbox Mode"}
+            Razorpay: {data.integrations.razorpayLive ? "Live" : "Sandbox"}
           </span>
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-medium ${
@@ -210,11 +244,21 @@ export default function AdminPage() {
             ) : (
               <ShieldAlert className="w-3.5 h-3.5" />
             )}
-            Shiprocket: {data.integrations.shiprocketLive ? "Live" : "Sandbox Mode"}
+            Shiprocket: {data.integrations.shiprocketLive ? "Live" : "Sandbox"}
+          </span>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-medium ${
+              data.integrations.resendLive
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-amber-50 text-amber-800 border-amber-200"
+            }`}
+          >
+            <Mail className="w-3.5 h-3.5" />
+            Email: {data.integrations.resendLive ? "Live" : "Sandbox"}
           </span>
           <button
             type="button"
-            onClick={() => loadDashboard(passkey)}
+            onClick={loadDashboard}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D8D1C6] hover:bg-[#F2EFEA]"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Refresh
@@ -223,8 +267,15 @@ export default function AdminPage() {
             href="/admin/products"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1E1E1C] text-white font-medium hover:bg-[#1B5E5A]"
           >
-            <Package className="w-3.5 h-3.5" /> Manage Products & Stock
+            <Package className="w-3.5 h-3.5" /> Products & Stock
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#D8D1C6] text-[#66635C] hover:bg-[#F2EFEA]"
+          >
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
+          </button>
         </div>
       </div>
 
@@ -378,15 +429,22 @@ export default function AdminPage() {
           </h2>
           <div className="divide-y divide-[#EFEAE2] text-xs">
             {data.returns.map((r) => (
-              <div key={r.id} className="py-3 flex flex-wrap justify-between gap-2">
+              <div key={r.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="font-semibold text-[#1F1F1D]">{r.orderNumber}</span>{" "}
                   • <span className="text-[#1B5E5A]">{r.reason}</span> ({r.phone})
                   <p className="text-[#66635C] mt-0.5">{r.details}</p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#F2EFEA] text-[#3B3935] h-fit font-medium">
-                  {r.status}
-                </span>
+                <select
+                  value={r.status}
+                  onChange={(e) => handleReturnStatus(r.id, e.target.value)}
+                  className="border border-[#D8D1C6] rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none focus:border-[#1B5E5A]"
+                >
+                  <option value="REQUESTED">REQUESTED</option>
+                  <option value="APPROVED">APPROVED</option>
+                  <option value="REJECTED">REJECTED</option>
+                  <option value="COMPLETED">COMPLETED</option>
+                </select>
               </div>
             ))}
           </div>
