@@ -114,18 +114,7 @@ function TrackOrderInner() {
           Track Your Order
         </h1>
         <p className="text-sm text-[#66635C] mt-2">
-          Enter your Hari Vastra Order ID (e.g.{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setInput("HV-1001");
-              fetchTracking("HV-1001");
-            }}
-            className="text-[#1B5E5A] font-semibold underline"
-          >
-            HV-1001
-          </button>
-          ) or courier AWB number.
+          Enter your Hari Vastra Order ID from your confirmation email or your courier AWB number.
         </p>
       </div>
 
@@ -142,7 +131,7 @@ function TrackOrderInner() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Order ID (HV-1001) or AWB code"
+            placeholder="Order ID (e.g. HV-1024) or AWB code"
             className="w-full bg-transparent outline-none text-sm"
           />
         </div>

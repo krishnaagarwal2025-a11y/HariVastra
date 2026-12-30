@@ -35,7 +35,7 @@ export async function checkPincodeServiceability(
       codAvailable: true,
       estimatedDays: eta,
       courierName: courier,
-      message: `Delivery available to ${pincode} in ${eta} (Sandbox estimate).`,
+      message: `Delivery available to ${pincode} in ${eta}.`,
     };
   }
 

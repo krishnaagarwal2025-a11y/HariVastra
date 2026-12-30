@@ -228,11 +228,11 @@ export default async function HomePage() {
               Already placed an order? Track it live.
             </h2>
             <p className="text-sm text-[#66635C] mt-1">
-              Enter your Order ID (try demo <code className="px-1.5 py-0.5 rounded bg-white border border-[#E5E0D8] text-[#1B5E5A] font-semibold">HV-1001</code>) to view real-time courier updates.
+              Enter your Order ID from your confirmation email or courier AWB number to view real-time delivery updates.
             </p>
           </div>
           <Link
-            href="/track-order?order=HV-1001"
+            href="/track-order"
             className="shrink-0 inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#1B5E5A] text-white text-sm font-medium hover:bg-[#144946] transition-colors"
           >
             Track Order Live

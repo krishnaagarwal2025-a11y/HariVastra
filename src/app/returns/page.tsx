@@ -60,7 +60,7 @@ export default function ReturnsPage() {
             type="text"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
-            placeholder="e.g. HV-1001"
+            placeholder="e.g. HV-1024"
             className="w-full border border-[#D8D1C6] rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#1B5E5A]"
           />
         </div>
