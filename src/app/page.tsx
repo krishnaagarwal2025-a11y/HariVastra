@@ -93,13 +93,15 @@ export default async function HomePage() {
           </div>
 
           <div className="lg:col-span-7 relative h-[340px] sm:h-[440px] lg:h-[560px] w-full order-1 lg:order-2 overflow-hidden">
-            <Image
-              src="/images/hero-poshak.jpg"
-              alt="Handcrafted emerald green zari Laddoo Gopal poshak set"
-              fill
-              priority
-              className="object-cover"
-            />
+            <Link href="/products/woolen-multicolor-laddoo-gopal-poshak-0794" className="block relative w-full h-full">
+              <Image
+                src="/api/media/products/1798641592922-bd03de46.jpg"
+                alt="Handcrafted Multicolor Crochet Woolen Laddoo Gopal Poshak"
+                fill
+                priority
+                className="object-cover"
+              />
+            </Link>
           </div>
         </div>
       </section>
