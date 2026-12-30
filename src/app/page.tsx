@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { parseImages } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
@@ -83,54 +83,6 @@ export default async function HomePage() {
                 className="object-cover"
               />
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust Strip */}
-      <section className="bg-white border-b border-[#E5E0D8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="flex items-center gap-3">
-            <Truck className="w-5 h-5 text-[#1B5E5A] shrink-0" />
-            <div>
-              <p className="text-xs font-semibold text-[#1F1F1D]">
-                Free Prepaid Shipping
-              </p>
-              <p className="text-[11px] text-[#66635C]">On orders above ₹500</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#1B5E5A] shrink-0" />
-            <div>
-              <p className="text-xs font-semibold text-[#1F1F1D]">
-                UPI, Cards & COD
-              </p>
-              <p className="text-[11px] text-[#66635C]">
-                Razorpay secured checkout
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-[#1B5E5A] shrink-0" />
-            <div>
-              <p className="text-xs font-semibold text-[#1F1F1D]">
-                Live Order Tracking
-              </p>
-              <p className="text-[11px] text-[#66635C]">
-                Dispatch in 24–48 hours
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <RotateCcw className="w-5 h-5 text-[#1B5E5A] shrink-0" />
-            <div>
-              <p className="text-xs font-semibold text-[#1F1F1D]">
-                48-Hr Support
-              </p>
-              <p className="text-[11px] text-[#66635C]">
-                Damaged or wrong item help
-              </p>
-            </div>
           </div>
         </div>
       </section>
