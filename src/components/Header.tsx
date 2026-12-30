@@ -91,14 +91,14 @@ export function Header() {
   return (
     <>
       {/* Right-to-Left Scrolling Krishna Mantras & Shlokas Marquee */}
-      <div className="bg-[#1E1E1C] text-[#E6CFA0] text-xs sm:text-[13px] tracking-wide py-2.5 overflow-hidden border-b border-[#D7BE82]/20 select-none">
+      <div className="bg-[#FAF9F7] text-[#0A1633] text-xs sm:text-[13px] tracking-wide py-2.5 overflow-hidden border-b border-[#E5E0D8] select-none">
         <div className="animate-hv-marquee">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex items-center shrink-0" aria-hidden={dup === 1}>
               {KRISHNA_MANTRAS.map((mantra, idx) => (
                 <span
                   key={`${dup}-${idx}`}
-                  className="inline-flex items-center gap-6 px-6 font-medium whitespace-nowrap"
+                  className="inline-flex items-center gap-6 px-6 font-semibold whitespace-nowrap"
                 >
                   <span>{mantra}</span>
                   <span className="text-[#9A7B3E]">✦</span>

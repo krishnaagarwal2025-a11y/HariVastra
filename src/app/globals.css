@@ -24,6 +24,7 @@
   --color-charcoal: var(--charcoal);
   --font-sans: var(--font-inter), "Inter", Arial, sans-serif;
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-account: var(--font-montserrat), "Montserrat", Arial, sans-serif;
 }
 
 html {
