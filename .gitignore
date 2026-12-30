@@ -48,3 +48,7 @@ next-env.d.ts
 /dist/
 .vinext/
 .cloudflare/
+
+# raw source archives & unprocessed uploads
+*.zip
+/dresses/
