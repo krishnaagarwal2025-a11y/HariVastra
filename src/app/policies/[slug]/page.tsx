@@ -79,7 +79,7 @@ const POLICIES: Record<
     sections: [
       {
         heading: "Customer Support",
-        body: `For order inquiries, bulk temple/festival orders, or sizing assistance, reach us at ${STORE_CONFIG.supportEmail} or call/WhatsApp ${STORE_CONFIG.supportPhone}.`,
+        body: `For order inquiries, bulk temple/festival orders, or sizing assistance, please email us at ${STORE_CONFIG.supportEmail}. Our team typically responds within 24 hours.`,
       },
       {
         heading: "Business Hours",
