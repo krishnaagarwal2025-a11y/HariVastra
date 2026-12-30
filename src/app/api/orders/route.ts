@@ -113,8 +113,19 @@ export async function POST(req: NextRequest) {
       discountAmount,
     });
 
-    const count = await prisma.order.count();
-    const orderNumber = `HV-${1001 + count}`;
+    // Compute next unique order number from max existing HV-XXXX (safe even after deletions)
+    const existingOrders = await prisma.order.findMany({
+      select: { orderNumber: true },
+    });
+    let maxNum = 1000;
+    for (const o of existingOrders) {
+      const m = /^HV-(\d+)$/.exec(o.orderNumber);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+    const orderNumber = `HV-${maxNum + 1}`;
 
     let gatewayOrder = null;
     if (data.paymentMethod === "RAZORPAY") {
