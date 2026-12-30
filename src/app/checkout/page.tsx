@@ -486,33 +486,7 @@ export default function CheckoutPage() {
               ))}
             </ul>
 
-            {/* Coupon */}
-            <div className="pt-2 border-t border-[#EFEAE2]">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={couponInput}
-                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                  placeholder="Promo code (try HARI10)"
-                  className="flex-1 border border-[#D8D1C6] rounded-full px-3.5 py-2 text-xs outline-none focus:border-[#1B5E5A]"
-                />
-                <button
-                  type="button"
-                  onClick={handleApplyCoupon}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1E1E1C] text-white text-xs font-medium hover:bg-[#1B5E5A]"
-                >
-                  <Tag className="w-3.5 h-3.5" /> Apply
-                </button>
-              </div>
-              {appliedCoupon && (
-                <p className="text-xs text-[#1B5E5A] font-medium mt-1.5">
-                  {appliedCoupon.code}: {appliedCoupon.description}
-                </p>
-              )}
-              {couponError && (
-                <p className="text-xs text-red-600 mt-1.5">{couponError}</p>
-              )}
-            </div>
+            {/* Coupon hidden until promo codes are launched */}
 
             {/* Totals Breakdown */}
             <div className="space-y-2 text-xs pt-2 border-t border-[#EFEAE2]">

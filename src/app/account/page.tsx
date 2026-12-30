@@ -65,16 +65,6 @@ type TabKey = "orders" | "addresses" | "offers" | "wallet" | "wishlist";
 
 const OFFERS = [
   {
-    code: "HARI10",
-    title: "10% Off Your Order",
-    desc: "Valid on orders ₹499 and above. Apply at checkout.",
-  },
-  {
-    code: "SEVA50",
-    title: "Flat ₹50 Off",
-    desc: "Valid on orders ₹600 and above. Apply at checkout.",
-  },
-  {
     code: "FREE SHIP",
     title: "Free Prepaid Delivery",
     desc: "Automatically unlocked on prepaid orders above ₹500.",

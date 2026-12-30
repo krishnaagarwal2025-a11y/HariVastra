@@ -7,7 +7,7 @@ export async function GET(req: NextRequest) {
 
   if (!orderNumber && !awb) {
     return NextResponse.json(
-      { error: "Provide an Order ID (e.g. HV-1001) or AWB number." },
+      { error: "Provide an Order ID (e.g. HV-1024) or AWB number." },
       { status: 400 }
     );
   }
