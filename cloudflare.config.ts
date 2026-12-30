@@ -20,6 +20,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1({ name: "hari-vastra-db" }),
+      MEDIA: bindings.r2({ name: "hari-vastra-media" }),
     },
   }),
 });
