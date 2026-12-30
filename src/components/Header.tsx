@@ -10,6 +10,7 @@ import {
   Search,
   ShoppingBag,
   Truck,
+  User,
   X,
   UserCog,
 } from "lucide-react";
@@ -150,8 +151,16 @@ export function Header() {
                 <span className="hidden md:inline">Track</span>
               </Link>
               <Link
-                href="/admin"
+                href="/account"
                 className="p-2 text-[#1F1F1D] hover:bg-[#F2EFEA] rounded-full transition-colors"
+                title="My Account"
+                aria-label="My Account"
+              >
+                <User className="w-5 h-5" />
+              </Link>
+              <Link
+                href="/admin"
+                className="hidden sm:inline-flex p-2 text-[#1F1F1D] hover:bg-[#F2EFEA] rounded-full transition-colors"
                 title="Store Admin"
                 aria-label="Store Admin"
               >

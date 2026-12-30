@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,6 +43,29 @@ export default function CheckoutPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.user) return;
+        const defAddr = data.addresses?.[0];
+        if (defAddr) {
+          setCustomerName(defAddr.fullName || data.user.name || "");
+          setPhone(defAddr.phone || data.user.phone || "");
+          setAddressLine1(defAddr.addressLine1 || "");
+          setAddressLine2(defAddr.addressLine2 || "");
+          setCity(defAddr.city || "");
+          setState(defAddr.state || "Uttar Pradesh");
+          setPincode(defAddr.pincode || "");
+        } else {
+          setCustomerName(data.user.name || "");
+          setPhone(data.user.phone || "");
+        }
+        setEmail(data.user.email || "");
+      })
+      .catch(() => {});
+  }, []);
 
   // Mock Razorpay confirmation sheet (shown only when no live keys are set)
   const [mockModal, setMockModal] = useState<{

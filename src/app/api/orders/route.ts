@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { calculateTotals, parseImages } from "@/lib/config";
 import { createPaymentOrder } from "@/lib/payments";
+import { getCurrentUser } from "@/lib/auth";
 
 const orderSchema = z.object({
   customerName: z.string().min(2, "Full name is required"),
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+    const currentUser = await getCurrentUser().catch(() => null);
 
     // Fetch authoritative variant prices & stock from DB (never trust browser prices!)
     const variantIds = data.items.map((i) => i.variantId);
@@ -145,6 +147,7 @@ export async function POST(req: NextRequest) {
           orderStatus: data.paymentMethod === "COD" ? "CONFIRMED" : "PLACED",
           razorpayOrderId: gatewayOrder?.orderId ?? null,
           notes: data.notes,
+          userId: currentUser?.id ?? null,
           items: {
             create: lineItems,
           },

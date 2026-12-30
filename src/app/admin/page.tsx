@@ -219,6 +219,12 @@ export default function AdminPage() {
           >
             <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </button>
+          <Link
+            href="/admin/products"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1E1E1C] text-white font-medium hover:bg-[#1B5E5A]"
+          >
+            <Package className="w-3.5 h-3.5" /> Manage Products & Stock
+          </Link>
         </div>
       </div>
 

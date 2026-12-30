@@ -93,3 +93,23 @@ export type ReturnRequest = Prisma.ReturnRequestModel
  * 
  */
 export type Subscriber = Prisma.SubscriberModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel
+/**
+ * Model Address
+ * 
+ */
+export type Address = Prisma.AddressModel
+/**
+ * Model CartItem
+ * 
+ */
+export type CartItem = Prisma.CartItemModel
