@@ -83,8 +83,6 @@ export function Header() {
     { href: "/", label: "Home" },
     { href: "/collections/laddoo-gopal-poshak", label: "Laddoo Gopal" },
     { href: "/collections/radharani-poshak", label: "Radharani" },
-    { href: "/collections/deity-jewellery", label: "Jewellery" },
-    { href: "/collections/wooden-collection", label: "Wooden & Jhoola" },
     { href: "/collections/all", label: "All Products" },
   ];
 

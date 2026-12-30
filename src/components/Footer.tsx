@@ -102,17 +102,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/collections/radharani-poshak" className="hover:text-white">
-                  Radharani Poshak
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections/deity-jewellery" className="hover:text-white">
-                  Deity Jewellery
-                </Link>
-              </li>
-              <li>
-                <Link href="/collections/wooden-collection" className="hover:text-white">
-                  Wooden Jhoola & Sinhasan
+                  Radharani Poshak (Coming Soon)
                 </Link>
               </li>
               <li>

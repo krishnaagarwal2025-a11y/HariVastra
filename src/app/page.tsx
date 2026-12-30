@@ -8,41 +8,22 @@ import { ProductCard } from "@/components/ProductCard";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [collections, featuredProducts, jewelleryProducts, woodenProducts] =
-    await Promise.all([
-      prisma.collection.findMany({
-        where: { featured: true },
-        orderBy: { sortOrder: "asc" },
-        take: 6,
-      }),
-      prisma.product.findMany({
-        where: { isFeatured: true },
-        include: {
-          collection: { select: { name: true } },
-          variants: { orderBy: { price: "asc" } },
-        },
-        orderBy: { createdAt: "asc" },
-        take: 4,
-      }),
-      prisma.product.findMany({
-        where: { collection: { slug: "deity-jewellery" } },
-        include: {
-          collection: { select: { name: true } },
-          variants: { orderBy: { price: "asc" } },
-        },
-        take: 4,
-      }),
-      prisma.product.findMany({
-        where: {
-          collection: { slug: { in: ["wooden-collection", "pillow-mattress-set"] } },
-        },
-        include: {
-          collection: { select: { name: true } },
-          variants: { orderBy: { price: "asc" } },
-        },
-        take: 4,
-      }),
-    ]);
+  const [collections, featuredProducts] = await Promise.all([
+    prisma.collection.findMany({
+      where: { featured: true },
+      orderBy: { sortOrder: "asc" },
+      take: 2,
+    }),
+    prisma.product.findMany({
+      where: { isFeatured: true },
+      include: {
+        collection: { select: { name: true } },
+        variants: { orderBy: { price: "asc" } },
+      },
+      orderBy: { createdAt: "asc" },
+      take: 8,
+    }),
+  ]);
 
   const mapCard = (p: (typeof featuredProducts)[number]) => {
     const firstVar = p.variants[0];
@@ -73,7 +54,7 @@ export default async function HomePage() {
               Graceful Attire for Your Divine Seva
             </h1>
             <p className="text-sm sm:text-base text-[#5C5951] leading-relaxed mb-8 max-w-md">
-              Discover handcrafted Laddoo Gopal poshaks, blush silk Radharani dresses, kundan shringar jewellery, and carved wooden jhoolas—delivered safely across India.
+              Discover handcrafted woolen crochet Laddoo Gopal poshaks made with devotion—with graceful Radharani poshaks launching soon. Delivered safely across India.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -161,33 +142,50 @@ export default async function HomePage() {
             Browse Our Collections
           </h2>
           <p className="text-sm text-[#66635C] mt-2">
-            Thoughtfully curated attire, jewellery, and temple essentials for daily worship and festivals.
+            Handcrafted attire for daily worship and festivals.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-          {collections.map((col) => (
-            <Link
-              key={col.id}
-              href={`/collections/${col.slug}`}
-              className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-[#F2EFEA] border border-[#E5E0D8]"
-            >
-              <Image
-                src={col.imageUrl}
-                alt={col.name}
-                fill
-                sizes="(max-width: 768px) 50vw, 33vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                <h3 className="font-serif text-xl sm:text-2xl font-medium leading-tight">
-                  {col.name}
-                </h3>
-                <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
-          ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 max-w-4xl mx-auto">
+          {collections.map((col) => {
+            const isComingSoon = col.slug === "radharani-poshak";
+            return (
+              <Link
+                key={col.id}
+                href={`/collections/${col.slug}`}
+                className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-[#F2EFEA] border border-[#E5E0D8]"
+              >
+                <Image
+                  src={col.imageUrl}
+                  alt={col.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  className={`object-cover transition-transform duration-500 ${
+                    isComingSoon ? "opacity-90 group-hover:scale-105" : "group-hover:scale-105"
+                  }`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                {isComingSoon && (
+                  <span className="absolute top-4 left-4 inline-flex items-center px-3 py-1 rounded-full bg-[#FAF9F7]/95 text-[#0A1633] text-[11px] font-semibold uppercase tracking-[0.14em] border border-[#9A7B3E]/40 shadow-sm">
+                    Coming Soon
+                  </span>
+                )}
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white gap-2">
+                  <div>
+                    <h3 className="font-serif text-2xl sm:text-[26px] font-medium leading-tight">
+                      {col.name}
+                    </h3>
+                    {isComingSoon && (
+                      <p className="text-xs text-[#F2EFEA]/90 mt-1">
+                        Launching soon — stay tuned
+                      </p>
+                    )}
+                  </div>
+                  <ArrowRight className="w-5 h-5 shrink-0 transition-transform group-hover:translate-x-1" />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -217,61 +215,6 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Jewellery & Wooden Highlights */}
-      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 space-y-16">
-        {jewelleryProducts.length > 0 && (
-          <div>
-            <div className="flex items-end justify-between mb-8">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#9A7B3E] font-semibold">
-                  Complete the Shringar
-                </p>
-                <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#1F1F1D] mt-1">
-                  Deity Jewellery
-                </h2>
-              </div>
-              <Link
-                href="/collections/deity-jewellery"
-                className="text-sm font-medium text-[#1B5E5A] hover:underline inline-flex items-center gap-1"
-              >
-                View all <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {jewelleryProducts.map((p) => (
-                <ProductCard key={p.id} {...mapCard(p)} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {woodenProducts.length > 0 && (
-          <div>
-            <div className="flex items-end justify-between mb-8">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#9A7B3E] font-semibold">
-                  Mandir Comfort
-                </p>
-                <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#1F1F1D] mt-1">
-                  Wooden Jhoola, Sinhasan & Beds
-                </h2>
-              </div>
-              <Link
-                href="/collections/wooden-collection"
-                className="text-sm font-medium text-[#1B5E5A] hover:underline inline-flex items-center gap-1"
-              >
-                View all <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {woodenProducts.map((p) => (
-                <ProductCard key={p.id} {...mapCard(p)} />
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
       {/* Order Tracking Callout */}

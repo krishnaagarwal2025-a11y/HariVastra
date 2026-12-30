@@ -17,6 +17,7 @@ export default async function CollectionPage({
   const { sort = "featured", stock } = await searchParams;
 
   const allCollections = await prisma.collection.findMany({
+    where: { featured: true },
     orderBy: { sortOrder: "asc" },
   });
 
@@ -149,15 +150,29 @@ export default async function CollectionPage({
 
       {/* Product Grid */}
       {mapped.length === 0 ? (
-        <div className="py-16 text-center bg-white rounded-xl border border-[#E5E0D8]">
-          <p className="font-serif text-2xl text-[#1F1F1D] mb-2">
-            No products found in this collection yet
-          </p>
+        <div className="py-16 px-6 text-center bg-white rounded-xl border border-[#E5E0D8]">
+          {slug === "radharani-poshak" ? (
+            <>
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#FAF9F7] text-[#0A1633] text-[11px] font-semibold uppercase tracking-[0.16em] border border-[#9A7B3E]/40 mb-4">
+                Coming Soon
+              </span>
+              <p className="font-serif text-3xl text-[#1F1F1D] mb-2">
+                Radharani Poshaks Are Launching Soon
+              </p>
+              <p className="text-sm text-[#66635C] max-w-md mx-auto mb-6">
+                We are carefully curating handcrafted silk lehenga-choli sets and chunris for Radharani. Subscribe in the footer to be notified first!
+              </p>
+            </>
+          ) : (
+            <p className="font-serif text-2xl text-[#1F1F1D] mb-2">
+              No products found in this collection yet
+            </p>
+          )}
           <Link
-            href="/collections/all"
+            href="/collections/laddoo-gopal-poshak"
             className="text-sm font-medium text-[#1B5E5A] hover:underline"
           >
-            View all available products
+            Explore Laddoo Gopal Poshaks
           </Link>
         </div>
       ) : (
