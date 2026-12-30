@@ -8,15 +8,13 @@ import {
   ChevronRight,
   Menu,
   Search,
-  ShoppingBag,
-  Truck,
-  User,
+  ShoppingCart,
   X,
-  UserCog,
 } from "lucide-react";
 import { ANNOUNCEMENTS, formatINR } from "@/lib/config";
 import { BrandLogo } from "./BrandLogo";
 import { useCart } from "./CartContext";
+import { AccountDrawer } from "./AccountDrawer";
 
 interface SearchHit {
   id: string;
@@ -28,20 +26,41 @@ interface SearchHit {
 }
 
 export function Header() {
-  const { itemCount, openCart } = useCart();
+  const { itemCount, openCart, refreshFromServer } = useCart();
   const [announceIdx, setAnnounceIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchHit[]>([]);
   const [searching, setSearching] = useState(false);
 
+  const loadUser = async () => {
+    try {
+      const res = await fetch("/api/auth/me");
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data.user ? { name: data.user.name, email: data.user.email } : null);
+      }
+    } catch {
+      // ignore offline
+    }
+  };
+
   useEffect(() => {
+    loadUser();
     const timer = setInterval(() => {
       setAnnounceIdx((prev) => (prev + 1) % ANNOUNCEMENTS.length);
     }, 4500);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (accountOpen) {
+      loadUser();
+    }
+  }, [accountOpen]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -65,6 +84,8 @@ export function Header() {
     return () => clearTimeout(handle);
   }, [query, searchOpen]);
 
+  const initial = user?.name?.trim()?.charAt(0).toUpperCase() || "G";
+
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/collections/laddoo-gopal-poshak", label: "Laddoo Gopal" },
@@ -72,7 +93,6 @@ export function Header() {
     { href: "/collections/deity-jewellery", label: "Jewellery" },
     { href: "/collections/wooden-collection", label: "Wooden & Jhoola" },
     { href: "/collections/all", label: "All Products" },
-    { href: "/track-order", label: "Track Order" },
   ];
 
   return (
@@ -140,44 +160,30 @@ export function Header() {
               <BrandLogo />
             </div>
 
-            {/* Right: Track Order, Admin, Cart */}
-            <div className="flex items-center justify-end gap-1.5 sm:gap-3 flex-1">
-              <Link
-                href="/track-order"
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#1F1F1D] hover:text-[#1B5E5A] px-2.5 py-1.5 rounded-full hover:bg-[#F2EFEA] transition-colors"
-                title="Track your order"
-              >
-                <Truck className="w-4 h-4" />
-                <span className="hidden md:inline">Track</span>
-              </Link>
-              <Link
-                href="/account"
-                className="p-2 text-[#1F1F1D] hover:bg-[#F2EFEA] rounded-full transition-colors"
-                title="My Account"
-                aria-label="My Account"
-              >
-                <User className="w-5 h-5" />
-              </Link>
-              <Link
-                href="/admin"
-                className="hidden sm:inline-flex p-2 text-[#1F1F1D] hover:bg-[#F2EFEA] rounded-full transition-colors"
-                title="Store Admin"
-                aria-label="Store Admin"
-              >
-                <UserCog className="w-5 h-5" />
-              </Link>
+            {/* Right: Cart (left of Account) + Circular Account Initial Avatar */}
+            <div className="flex items-center justify-end gap-2 sm:gap-3 flex-1">
               <button
                 type="button"
                 onClick={openCart}
                 className="relative p-2 text-[#1F1F1D] hover:bg-[#F2EFEA] rounded-full transition-colors"
                 aria-label="Open shopping cart"
+                title="Shopping Cart"
               >
-                <ShoppingBag className="w-5 h-5" />
+                <ShoppingCart className="w-5 h-5" />
                 {itemCount > 0 && (
                   <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1B5E5A] text-white text-[10px] font-semibold flex items-center justify-center">
                     {itemCount}
                   </span>
                 )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAccountOpen(true)}
+                className="w-9 h-9 rounded-full bg-[#1B5E5A] hover:bg-[#144946] text-white font-semibold text-sm flex items-center justify-center transition-colors shadow-sm border border-[#D7BE82]/60 shrink-0"
+                title={user ? `${user.name} — Account` : "Guest — Account"}
+                aria-label="Open account panel"
+              >
+                {initial}
               </button>
             </div>
           </div>
@@ -237,17 +243,21 @@ export function Header() {
               >
                 Return & Exchange
               </Link>
-              <Link
-                href="/admin"
-                onClick={() => setMenuOpen(false)}
-                className="py-3 text-base font-medium text-[#66635C] hover:text-[#1B5E5A]"
-              >
-                Admin Panel
-              </Link>
             </div>
           </div>
         </div>
       )}
+
+      {/* Slide-out Account Panel */}
+      <AccountDrawer
+        isOpen={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        user={user}
+        onSignedOut={async () => {
+          setUser(null);
+          await refreshFromServer();
+        }}
+      />
 
       {/* Live Predictive Search Overlay */}
       {searchOpen && (

@@ -162,6 +162,11 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-xs text-neutral-300">
               <li>
+                <Link href="/policies/about" className="hover:text-white">
+                  About Us
+                </Link>
+              </li>
+              <li>
                 <Link href="/policies/privacy" className="hover:text-white">
                   Privacy Policy
                 </Link>
@@ -171,15 +176,22 @@ export function Footer() {
                   Terms of Service
                 </Link>
               </li>
-              <li>
-                <Link href="/admin" className="hover:text-white">
-                  Merchant Admin Panel
-                </Link>
-              </li>
             </ul>
-            <p className="text-[11px] text-neutral-500 mt-4">
-              Support: {STORE_CONFIG.supportEmail}
+          </div>
+        </div>
+
+        {/* Prominent Support Contact Band */}
+        <div className="border-t border-white/10 bg-[#171715]">
+          <div className="max-w-7xl mx-auto px-6 py-7 text-center">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#D7BE82] font-semibold mb-1.5">
+              Need Help?
             </p>
+            <a
+              href={`mailto:${STORE_CONFIG.supportEmail}`}
+              className="font-serif text-2xl sm:text-3xl font-medium text-[#FAF9F7] hover:text-[#D7BE82] transition-colors"
+            >
+              Support: {STORE_CONFIG.supportEmail}
+            </a>
           </div>
         </div>
 

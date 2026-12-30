@@ -73,6 +73,24 @@ const POLICIES: Record<
       },
     ],
   },
+  about: {
+    title: "About Us",
+    updated: "December 2026",
+    sections: [
+      {
+        heading: "Our Story",
+        body: "Hari Vastra was born out of devotion and love for sacred craftsmanship. Every poshak, shringar jewellery set, and carved wooden jhoola is thoughtfully selected and handcrafted to bring beauty, comfort, and grace to your daily seva and festive celebrations.",
+      },
+      {
+        heading: "Craftsmanship & Care",
+        body: "We work with skilled Indian artisans using soft inner linings, fine zari embroidery, delicate pearl borders, and sturdy wood finishes — packed with care and dispatched within 24–48 hours across India.",
+      },
+      {
+        heading: "Reach Us",
+        body: `For bulk temple orders, custom sizing questions, or feedback, write to us anytime at ${STORE_CONFIG.supportEmail}.`,
+      },
+    ],
+  },
   contact: {
     title: "Contact Information",
     updated: "December 2026",
