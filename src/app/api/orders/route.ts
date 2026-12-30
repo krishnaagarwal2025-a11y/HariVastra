@@ -124,51 +124,45 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Create Order + deduct stock atomically for COD (or hold for Razorpay)
-    const createdOrder = await prisma.$transaction(async (tx) => {
-      const order = await tx.order.create({
-        data: {
-          orderNumber,
-          customerName: data.customerName,
-          email: data.email,
-          phone: data.phone,
-          addressLine1: data.addressLine1,
-          addressLine2: data.addressLine2,
-          city: data.city,
-          state: data.state,
-          pincode: data.pincode,
-          subtotal: totals.subtotal,
-          shippingFee: totals.shippingFee,
-          codFee: totals.codFee,
-          discountAmount: totals.discountAmount,
-          couponCode: appliedCouponCode,
-          total: totals.total,
-          paymentMethod: data.paymentMethod,
-          paymentStatus: data.paymentMethod === "COD" ? "COD_PENDING" : "PENDING",
-          orderStatus: data.paymentMethod === "COD" ? "CONFIRMED" : "PLACED",
-          razorpayOrderId: gatewayOrder?.orderId ?? null,
-          notes: data.notes,
-          userId: currentUser?.id ?? null,
-          items: {
-            create: lineItems,
-          },
+    // Create Order + deduct stock for COD (sequential queries — Cloudflare D1 compatible)
+    const createdOrder = await prisma.order.create({
+      data: {
+        orderNumber,
+        customerName: data.customerName,
+        email: data.email,
+        phone: data.phone,
+        addressLine1: data.addressLine1,
+        addressLine2: data.addressLine2,
+        city: data.city,
+        state: data.state,
+        pincode: data.pincode,
+        subtotal: totals.subtotal,
+        shippingFee: totals.shippingFee,
+        codFee: totals.codFee,
+        discountAmount: totals.discountAmount,
+        couponCode: appliedCouponCode,
+        total: totals.total,
+        paymentMethod: data.paymentMethod,
+        paymentStatus: data.paymentMethod === "COD" ? "COD_PENDING" : "PENDING",
+        orderStatus: data.paymentMethod === "COD" ? "CONFIRMED" : "PLACED",
+        razorpayOrderId: gatewayOrder?.orderId ?? null,
+        notes: data.notes,
+        userId: currentUser?.id ?? null,
+        items: {
+          create: lineItems,
         },
-        include: { items: true },
-      });
-
-      if (data.paymentMethod === "COD") {
-        for (const li of lineItems) {
-          await tx.productVariant.update({
-            where: { id: li.variantId },
-            data: { stock: { decrement: li.quantity } },
-          });
-        }
-      }
-
-      return order;
+      },
+      include: { items: true },
     });
 
     if (data.paymentMethod === "COD") {
+      for (const li of lineItems) {
+        await prisma.productVariant.update({
+          where: { id: li.variantId },
+          data: { stock: { decrement: li.quantity } },
+        });
+      }
+
       await sendOrderConfirmationEmail({
         to: createdOrder.email,
         customerName: createdOrder.customerName,

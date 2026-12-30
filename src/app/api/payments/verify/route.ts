@@ -45,25 +45,23 @@ export async function POST(req: NextRequest) {
     }
 
     if (order.paymentStatus !== "PAID") {
-      await prisma.$transaction(async (tx) => {
-        await tx.order.update({
-          where: { id: order.id },
-          data: {
-            paymentStatus: "PAID",
-            orderStatus: "CONFIRMED",
-            razorpayPaymentId,
-          },
-        });
-
-        for (const item of order.items) {
-          if (item.variantId) {
-            await tx.productVariant.update({
-              where: { id: item.variantId },
-              data: { stock: { decrement: item.quantity } },
-            });
-          }
-        }
+      await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          paymentStatus: "PAID",
+          orderStatus: "CONFIRMED",
+          razorpayPaymentId,
+        },
       });
+
+      for (const item of order.items) {
+        if (item.variantId) {
+          await prisma.productVariant.update({
+            where: { id: item.variantId },
+            data: { stock: { decrement: item.quantity } },
+          });
+        }
+      }
 
       await sendOrderConfirmationEmail({
         to: order.email,
