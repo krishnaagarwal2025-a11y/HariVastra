@@ -11,6 +11,7 @@ import {
   Package,
   RefreshCw,
   ShieldAlert,
+  Tag,
   Truck,
 } from "lucide-react";
 import { formatINR } from "@/lib/config";
@@ -268,6 +269,12 @@ export default function AdminPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1E1E1C] text-white font-medium hover:bg-[#1B5E5A]"
           >
             <Package className="w-3.5 h-3.5" /> Products & Stock
+          </Link>
+          <Link
+            href="/admin/coupons"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#9A7B3E] text-white font-medium hover:bg-[#826630]"
+          >
+            <Tag className="w-3.5 h-3.5" /> Promo Codes
           </Link>
           <button
             type="button"
