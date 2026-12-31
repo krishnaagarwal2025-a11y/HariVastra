@@ -84,11 +84,12 @@ export function calculateTotals(params: {
   subtotal: number;
   paymentMethod: "RAZORPAY" | "COD";
   discountAmount?: number;
+  freeShipping?: boolean;
 }) {
   const discount = Math.max(0, Math.min(params.discountAmount ?? 0, params.subtotal));
   const afterDiscount = Math.max(0, params.subtotal - discount);
   const shippingFee =
-    afterDiscount >= STORE_CONFIG.freeShippingThreshold
+    params.freeShipping || afterDiscount >= STORE_CONFIG.freeShippingThreshold
       ? 0
       : STORE_CONFIG.standardShippingFee;
   const codFee = params.paymentMethod === "COD" ? STORE_CONFIG.codFee : 0;

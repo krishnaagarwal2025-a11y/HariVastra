@@ -94,15 +94,20 @@ export async function POST(req: NextRequest) {
 
     // Coupon validation on server
     let discountAmount = 0;
+    let freeShipping = false;
     let appliedCouponCode: string | null = null;
     if (data.couponCode?.trim()) {
       const code = data.couponCode.trim().toUpperCase();
       const coupon = await prisma.coupon.findUnique({ where: { code } });
       if (coupon && coupon.active && subtotal >= coupon.minOrder) {
-        discountAmount =
-          coupon.discountType === "PERCENT"
-            ? Math.round((subtotal * coupon.value) / 100)
-            : Math.min(coupon.value, subtotal);
+        if (coupon.discountType === "FREE_SHIPPING") {
+          freeShipping = true;
+        } else {
+          discountAmount =
+            coupon.discountType === "PERCENT"
+              ? Math.round((subtotal * coupon.value) / 100)
+              : Math.min(coupon.value, subtotal);
+        }
         appliedCouponCode = coupon.code;
       }
     }
@@ -111,6 +116,7 @@ export async function POST(req: NextRequest) {
       subtotal,
       paymentMethod: data.paymentMethod,
       discountAmount,
+      freeShipping,
     });
 
     // Compute next unique order number from max existing HV-XXXX (safe even after deletions)

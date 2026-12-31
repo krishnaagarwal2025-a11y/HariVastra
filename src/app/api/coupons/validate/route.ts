@@ -29,6 +29,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (coupon.discountType === "FREE_SHIPPING") {
+      return NextResponse.json({
+        code: coupon.code,
+        discountAmount: 0,
+        freeShipping: true,
+        description: "Free shipping applied!",
+      });
+    }
+
     const discountAmount =
       coupon.discountType === "PERCENT"
         ? Math.round((parsed.data.subtotal * coupon.value) / 100)
@@ -37,6 +46,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       code: coupon.code,
       discountAmount,
+      freeShipping: false,
       description:
         coupon.discountType === "PERCENT"
           ? `${coupon.value}% off applied`
